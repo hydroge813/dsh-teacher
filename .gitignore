@@ -1,0 +1,8 @@
+node_modules/
+.pnpm-store/
+.dsh-teacher/
+*.log
+.DS_Store
+Thumbs.db
+*.tgz
+coverage/

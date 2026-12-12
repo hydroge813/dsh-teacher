@@ -1,0 +1,4 @@
+# dsh-teacher bundle patch: mounts the teaching protocol + four teaching tools.
+- insert:
+    - id: dsh-teacher
+      name: dsh-teacher
