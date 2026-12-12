@@ -8,7 +8,7 @@ import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises
 import { join } from 'node:path'
 
 export const name = 'dsh-teacher'
-export const inject = ['systemPrompt', 'tools', 'workingDirectory']
+export const inject = ['systemPrompt', 'tools', 'workingDirectory', 'commands']
 
 const STATE_DIR = '.dsh-teacher'
 const STATE_FILE = 'state.json'
@@ -44,6 +44,36 @@ teacher_brief(action=set) 定义今日产出 → 讲解（为什么有用→直�
 所有档案都在当前工作区的 .dsh-teacher/ 下，跨会话保留。`
 
 const TODAY = () => new Date().toLocaleDateString('en-CA')
+
+/**
+ * Per-conversation teacher-mode switch. An absent entry means ON, preserving
+ * the pre-toggle behavior; the composer toggle and /teacher only ever write an
+ * explicit on/off for one Agent id.
+ */
+function teacherMode() {
+  const modes = new Map()
+  const keyOf = (agent) => (agent && typeof agent.id === 'string' && agent.id ? agent.id : undefined)
+  return {
+    isOn(agent) {
+      const key = keyOf(agent)
+      if (key === undefined) return true
+      return modes.get(key) !== false
+    },
+    set(agent, on) {
+      const key = keyOf(agent)
+      if (key !== undefined) modes.set(key, on === true)
+      return on === true
+    },
+  }
+}
+
+/** Refuse teaching work while this conversation's teacher mode is off. */
+function ensureTeacherOn(mode, exec) {
+  if (mode.isOn(exec && exec.agent)) return
+  throw new Error(
+    '教师模式已关闭：点击输入框左侧的「教师模式」开关，或输入 /teacher on 开启后再继续。',
+  )
+}
 
 function statePath(root) {
   return join(root, STATE_DIR, STATE_FILE)
@@ -131,7 +161,7 @@ function slug(text) {
 
 const text = (value) => [{ type: 'text', text: value }]
 
-function defineBrief(ctx) {
+function defineBrief(ctx, mode) {
   return {
     name: 'teacher_brief',
     description:
@@ -151,6 +181,7 @@ function defineBrief(ctx) {
       render: (_args, value) => text(value),
     },
     async execute(args, exec) {
+      ensureTeacherOn(mode, exec)
       const root = await workspaceRoot(ctx, exec)
       const state = await readState(root)
       const day = typeof args.date === 'string' && args.date.trim() ? args.date.trim() : TODAY()
@@ -171,7 +202,7 @@ function defineBrief(ctx) {
   }
 }
 
-function defineQuiz(ctx) {
+function defineQuiz(ctx, mode) {
   return {
     name: 'teacher_quiz',
     description:
@@ -197,6 +228,7 @@ function defineQuiz(ctx) {
       render: (_args, value) => text(value),
     },
     async execute(args, exec) {
+      ensureTeacherOn(mode, exec)
       const root = await workspaceRoot(ctx, exec)
       const state = await readState(root)
       const action = needString(args, 'action')
@@ -256,7 +288,7 @@ function defineQuiz(ctx) {
   }
 }
 
-function defineCourse(ctx) {
+function defineCourse(ctx, mode) {
   return {
     name: 'teacher_course',
     description:
@@ -277,6 +309,7 @@ function defineCourse(ctx) {
       render: (_args, value) => text(value),
     },
     async execute(args, exec) {
+      ensureTeacherOn(mode, exec)
       const root = await workspaceRoot(ctx, exec)
       const state = await readState(root)
       const action = needString(args, 'action')
@@ -317,7 +350,7 @@ function defineCourse(ctx) {
   }
 }
 
-function defineNotes(ctx) {
+function defineNotes(ctx, mode) {
   return {
     name: 'teacher_notes',
     description:
@@ -337,6 +370,7 @@ function defineNotes(ctx) {
       render: (_args, value) => text(value),
     },
     async execute(args, exec) {
+      ensureTeacherOn(mode, exec)
       const root = await workspaceRoot(ctx, exec)
       const kp = needString(args, 'knowledge_point', '知识点')
       const body = needString(args, 'text', '笔记正文')
@@ -358,15 +392,38 @@ function defineNotes(ctx) {
 }
 
 export function apply(ctx) {
+  const mode = teacherMode()
+
   ctx.effect(() =>
     ctx.systemPrompt.section({
       name: 'teacher-protocol',
       order: 10,
-      text: TEACHER_PROTOCOL,
+      // Resolved per assembly so the composer toggle disables the protocol for
+      // exactly the conversation it was switched off in.
+      text: (context) => (mode.isOn(context && context.agent) ? TEACHER_PROTOCOL : ''),
+    }),
+  )
+
+  ctx.effect(() =>
+    ctx.commands.register({
+      name: 'teacher',
+      description: '开关教师模式：/teacher on、/teacher off、/teacher status（默认开启）。',
+      handler: (invocation) => {
+        const arg = String(invocation.rawInput || '').trim().toLowerCase()
+        if (arg === 'on' || arg === 'off') {
+          const on = arg === 'on'
+          mode.set(invocation.agent, on)
+          return { kind: 'success', text: on ? 'on' : 'off' }
+        }
+        if (arg === 'status' || arg === '') {
+          return { kind: 'success', text: mode.isOn(invocation.agent) ? 'on' : 'off' }
+        }
+        return { kind: 'error', text: '用法：/teacher on | /teacher off | /teacher status' }
+      },
     }),
   )
 
   for (const factory of [defineBrief, defineQuiz, defineCourse, defineNotes]) {
-    ctx.effect(() => ctx.tools.register(factory(ctx)))
+    ctx.effect(() => ctx.tools.register(factory(ctx, mode)))
   }
 }

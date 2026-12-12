@@ -50,8 +50,8 @@ dsh plugin --profile <profile> add github:<you>/dsh-teacher
 From inside a DSH session, ask the agent to run `plugin_manager` with
 `action: "install_bundle"` and `target: "<absolute path to dsh-teacher>"`.
 
-Then restart `dsh web` (or start a new session) and check that the four `teacher_*` tools are
-listed.
+Then restart the DSH app (desktop: quit and reopen; `dsh web`: restart the server) and check that
+the four `teacher_*` tools are listed and the **教师模式** button appears in the composer.
 
 To uninstall: `dsh plugin --profile <profile> remove dsh-teacher`.
 
@@ -74,6 +74,30 @@ The gates are enforced by the tools, not just by prompt text:
 - `teacher_course` `passed` without `evidence` → rejected.
 
 Progress view: ask "看下我的进度" — the agent calls `teacher_course(list)`.
+
+## Teacher mode toggle
+
+The desktop app shows a **教师模式** button at the left end of the message box (composer).
+Click it to switch the whole teaching protocol off and back on for the current session:
+
+- **on** (default): the protocol is injected into every request and the four `teacher_*` tools accept calls;
+- **off**: the protocol section is dropped from the system prompt and the tools refuse with
+  "教师模式已关闭…", so the agent behaves like a plain assistant again.
+
+The same switch is available from any client as a command:
+
+```text
+/teacher status   # → 教师模式：开启 / 关闭
+/teacher on
+/teacher off
+```
+
+State is per session (keyed by the session id) and lives in memory: it resets to **on** when
+DSH restarts. The button calls the host command, so both entry points share one switch.
+
+The client half ships as a prebuilt `client.js` next to the host entry (`exports["./client"]`,
+`dsh.client: { platform: "web" }`), so it needs no bundling. The first install needs a full
+restart of the DSH app to pick the client half up; web-only hosts ignore it.
 
 ## State format
 

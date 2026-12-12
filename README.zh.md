@@ -48,7 +48,8 @@ dsh plugin --profile <profile> add github:<you>/dsh-teacher
 或者在 DSH 会话里调用 `plugin_manager`：`action: "install_bundle"`，
 `target: "<dsh-teacher 的绝对路径>"`。
 
-之后重启 `dsh web`（或新开会话），确认工具列表里有四个 `teacher_*` 工具。
+之后重启 DSH 应用（桌面端：退出后重新打开；`dsh web`：重启服务），确认工具列表里有四个
+`teacher_*` 工具，且输入框左端出现「教师模式」按钮。
 
 卸载：`dsh plugin --profile <profile> remove dsh-teacher`。
 
@@ -70,6 +71,28 @@ agent 会先 `teacher_brief(set, ...)` 定下今日产出，然后只讲一个�
 - `teacher_course` 标 `passed` 却没有 `evidence` → 拒绝。
 
 看进度：说"看下我的进度"，它会调 `teacher_course(list)`。
+
+## 教师模式开关
+
+桌面端输入框左端有一个「教师模式」按钮，点一下即可对当前会话整体关掉/重开教学协议：
+
+- **开**（默认）：协议每轮注入，四个 `teacher_*` 工具正常接受调用；
+- **关**：system prompt 里不再有教学协议，工具直接拒绝（"教师模式已关闭……"），agent 回到普通助手行为。
+
+任何客户端也可以直接用命令：
+
+```text
+/teacher status   # → 教师模式：开启 / 关闭
+/teacher on
+/teacher off
+```
+
+开关按会话（session id）保存、只存在内存里，DSH 重启后回到**开启**。按钮走的就是同一条
+Host 命令，所以按钮和命令共享一个开关。
+
+客户端半是一个预构建的 `client.js`，与 Host 入口同目录发布（`exports["./client"]` +
+`dsh.client: { platform: "web" }`），不需要打包。首次安装后需要完整重启 DSH 应用才会加载
+客户端半；纯 Web 部署会忽略它。
 
 ## 状态格式
 
