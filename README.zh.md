@@ -35,7 +35,7 @@
 从本地 checkout：
 
 ```bash
-git clone https://github.com/Hydrogen/dsh-teacher
+git clone https://github.com/hydrogen813/dsh-teacher
 dsh plugin --profile <profile> add ./dsh-teacher
 ```
 
