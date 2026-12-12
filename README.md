@@ -37,7 +37,7 @@ Requires DSH `0.2.x`. Nothing to build — the plugin is plain ESM, so git insta
 From a checkout:
 
 ```bash
-git clone https://github.com/hydrogen813/dsh-teacher
+git clone https://github.com/hydroge813/dsh-teacher
 dsh plugin --profile <profile> add ./dsh-teacher
 ```
 
