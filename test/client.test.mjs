@@ -83,9 +83,8 @@ test('apply registers the toggle in the composer tool row', () => {
   assert.equal(state.registered.length, 1)
   const { definition } = state.registered[0]
   assert.equal(definition.name, 'conversation.input.left')
-  assert.equal(definition.id, 'dsh-teacher')
   assert.equal(definition.locale, 'teacher')
-  assert.ok(definition.order > 0, 'a list slot entry needs an explicit order')
+  assert.equal(typeof definition.inject, 'function')
 })
 
 test('the injected runCommand drives the host /teacher command', async () => {

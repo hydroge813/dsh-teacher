@@ -154,8 +154,6 @@ window.__ModuleLoader__.load({
         ctx.slots.register(
           {
             name: 'conversation.input.left',
-            id: 'dsh-teacher',
-            order: 20,
             locale: NS,
             inject: (sessionId) => ({
               sessionId,
