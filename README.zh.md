@@ -32,21 +32,24 @@
 
 要求 DSH `0.2.x`。插件是纯 ESM，没有构建产物，所以从 git 安装不需要 `prepare` 脚本授权。
 
-从本地 checkout：
+直接从 GitHub（`github:owner/repo`、clone 地址、完整仓库地址都行）：
+
+```bash
+dsh plugin --profile <profile> add github:hydroge813/dsh-teacher
+dsh plugin --profile <profile> add https://github.com/hydroge813/dsh-teacher
+```
+
+在末尾加 `#v0.2.1` 可以钉住某个发布版本。
+
+从本地 checkout 安装——路径必须是绝对路径，相对路径会被拒绝：
 
 ```bash
 git clone https://github.com/hydroge813/dsh-teacher
-dsh plugin --profile <profile> add ./dsh-teacher
+dsh plugin --profile <profile> add "$PWD/dsh-teacher"
 ```
 
-直接从 GitHub：
-
-```bash
-dsh plugin --profile <profile> add github:<you>/dsh-teacher
-```
-
-或者在 DSH 会话里调用 `plugin_manager`：`action: "install_bundle"`，
-`target: "<dsh-teacher 的绝对路径>"`。
+桌面版的入口是 **设置 → 插件 → 安装**，把同样的 spec 粘进去；也可以让 agent 调用
+`plugin_manager`：`action: "install_bundle"`，`target: "github:hydroge813/dsh-teacher"`。
 
 之后重启 DSH 应用（桌面端：退出后重新打开；`dsh web`：重启服务），确认工具列表里有四个
 `teacher_*` 工具，且输入框左端出现「教师模式」按钮。

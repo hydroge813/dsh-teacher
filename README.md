@@ -34,21 +34,24 @@ No network calls, no dependencies, no build step, no credentials.
 Requires DSH `0.2.x`. Nothing to build — the plugin is plain ESM, so git installs need no
 `prepare`-script approval.
 
-From a checkout:
+Straight from GitHub (`github:owner/repo`, a clone URL, or a full repository URL all work):
+
+```bash
+dsh plugin --profile <profile> add github:hydroge813/dsh-teacher
+dsh plugin --profile <profile> add https://github.com/hydroge813/dsh-teacher
+```
+
+Pin a release by appending `#v0.2.1`.
+
+From a local checkout — the path must be absolute, a relative one is refused:
 
 ```bash
 git clone https://github.com/hydroge813/dsh-teacher
-dsh plugin --profile <profile> add ./dsh-teacher
+dsh plugin --profile <profile> add "$PWD/dsh-teacher"
 ```
 
-Straight from GitHub:
-
-```bash
-dsh plugin --profile <profile> add github:<you>/dsh-teacher
-```
-
-From inside a DSH session, ask the agent to run `plugin_manager` with
-`action: "install_bundle"` and `target: "<absolute path to dsh-teacher>"`.
+In the desktop app the same specs go into **Settings → Plugins → Install**, or into
+`plugin_manager` with `action: "install_bundle"` and `target: "github:hydroge813/dsh-teacher"`.
 
 Then restart the DSH app (desktop: quit and reopen; `dsh web`: restart the server) and check that
 the four `teacher_*` tools are listed and the **教师模式** button appears in the composer.
