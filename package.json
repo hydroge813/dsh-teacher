@@ -1,6 +1,6 @@
 {
   "name": "dsh-teacher",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Mastery-learning teacher protocol, four persistent teaching tools, and a composer toggle for DeepSeek Harness.",
   "type": "module",
   "main": "./index.js",

@@ -83,6 +83,10 @@ test('apply registers the toggle in the composer tool row', () => {
   assert.equal(state.registered.length, 1)
   const { definition } = state.registered[0]
   assert.equal(definition.name, 'conversation.input.left')
+  // conversation.input.left is a list slot: without a cell id the registry
+  // rejects the registration, so the toggle must always carry one.
+  assert.equal(definition.id, 'teacher-toggle')
+  assert.equal(definition.order, 20)
   assert.equal(definition.locale, 'teacher')
   assert.equal(typeof definition.inject, 'function')
 })

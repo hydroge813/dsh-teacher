@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-12
+
+### Fixed
+
+- The composer toggle now renders again. `conversation.input.left` is a `list` slot and its
+  registry throws (`list slot "conversation.input.left" requires options.id`) for a
+  registration without `id`; 0.2.0 dropped the cell id, so `apply` aborted and the button never
+  appeared even though the graph served `dsh-teacher/client.js`. The registration again carries
+  `id: 'teacher-toggle'` and `order: 20`.
+- Toggle styling now uses real theme tokens (`--dsw-alias-border-l2`,
+  `--dsw-alias-interactive-bg-hover`, `--dsw-alias-brand-primary`) instead of guessed names.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

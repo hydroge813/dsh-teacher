@@ -43,16 +43,16 @@ window.__ModuleLoader__.load({
     const CSS = [
       '.dsh-teacher-toggle{display:inline-flex;align-items:center;gap:6px;',
       'height:26px;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;',
-      'border:1px solid var(--dsw-alias-border-1,rgba(128,128,128,.35));',
-      'background:transparent;color:var(--dsw-alias-text-1,inherit);',
+      'border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.35));',
+      'background:transparent;color:inherit;',
       'cursor:pointer;transition:background .12s ease,border-color .12s ease,opacity .12s ease}',
-      '.dsh-teacher-toggle:hover{background:var(--dsw-alias-bg-2,rgba(128,128,128,.12))}',
-      '.dsh-teacher-toggle[data-on="true"]{border-color:var(--dsw-alias-brand-1,#3b82f6);',
-      'color:var(--dsw-alias-brand-1,#3b82f6)}',
+      '.dsh-teacher-toggle:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.12))}',
+      '.dsh-teacher-toggle[data-on="true"]{border-color:var(--dsw-alias-brand-primary,#3b82f6);',
+      'color:var(--dsw-alias-brand-primary,#3b82f6)}',
       '.dsh-teacher-toggle:disabled{opacity:.6;cursor:progress}',
       '.dsh-teacher-toggle .dsh-teacher-dot{width:6px;height:6px;border-radius:50%;',
-      'background:var(--dsw-alias-text-3,#9ca3af);flex:none}',
-      '.dsh-teacher-toggle[data-on="true"] .dsh-teacher-dot{background:currentColor}',
+      'background:currentColor;opacity:.45;flex:none}',
+      '.dsh-teacher-toggle[data-on="true"] .dsh-teacher-dot{opacity:1}',
     ].join('');
 
     /** Read the text out of a command execution, across its known shapes. */
@@ -154,6 +154,9 @@ window.__ModuleLoader__.load({
         ctx.slots.register(
           {
             name: 'conversation.input.left',
+            // conversation.input.left is a list slot: a cell id is mandatory.
+            id: 'teacher-toggle',
+            order: 20,
             locale: NS,
             inject: (sessionId) => ({
               sessionId,
